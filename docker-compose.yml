@@ -10,6 +10,7 @@ services:
       - ./src:/var/www
     networks:
       - laravel
+    command: sh -c "chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache && chmod -R 775 /var/www/storage /var/www/bootstrap/cache && php-fpm"
 
   nginx:
     image: nginx:alpine

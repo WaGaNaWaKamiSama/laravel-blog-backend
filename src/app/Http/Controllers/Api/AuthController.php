@@ -3,81 +3,77 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\ApiResponseTrait;
+use App\Http\LoginRequest;
+use App\Http\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
+use Exception;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    use ApiResponseTrait;
+
+    public function register(RegisterRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
+        \Log::info('Register attempt:', $request->all());
+        
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        // Assign default role 'user' (we will seed this later)
-        $user->assignRole('user');
-
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
+        \Log::info('Register successful for user: ' . $user->email);
+
+        return $this->successResponse([
             'access_token' => $token,
             'token_type' => 'Bearer',
-        ]);
+            'user' => $user
+        ], 'Kayıt başarılı', 201);
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+        \Log::info('Login attempt:', $request->only('email'));
+        
+        if (!Auth::attempt($request->only('email', 'password'))) {
+            \Log::warning('Login failed for email: ' . $request->email);
+            return $this->errorResponse('E-posta veya şifre hatalı', 401);
         }
 
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'message' => 'Invalid login details'
-            ], 401);
-        }
-
+        $user = Auth::user();
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
+        \Log::info('Login successful for user: ' . $user->email);
+
+        return $this->successResponse([
             'access_token' => $token,
             'token_type' => 'Bearer',
-        ]);
+            'user' => $user
+        ], 'Giriş başarılı');
     }
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
-
-        return response()->json([
-            'message' => 'Logged out'
-        ]);
+        try {
+            $request->user()->currentAccessToken()->delete();
+            return $this->successResponse(null, 'Çıkış başarılı');
+        } catch (Exception $e) {
+            return $this->errorResponse('Çıkış sırasında bir hata oluştu', 500);
+        }
     }
 
     public function me(Request $request)
     {
-        return $request->user();
+        try {
+            return $this->successResponse($request->user(), 'Kullanıcı bilgileri');
+        } catch (Exception $e) {
+            return $this->errorResponse('Kullanıcı bilgileri alınamadı', 500);
+        }
     }
 }
