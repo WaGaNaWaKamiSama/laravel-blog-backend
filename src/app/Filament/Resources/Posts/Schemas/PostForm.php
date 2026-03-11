@@ -47,11 +47,12 @@ class PostForm
 
                 \Filament\Forms\Components\Select::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'pending' => 'Pending Review',
-                        'published' => 'Published',
+                        \App\Enums\PostStatus::DRAFT->value => 'Draft',
+                        \App\Enums\PostStatus::PENDING_REVIEW->value => 'Pending Review',
+                        \App\Enums\PostStatus::PUBLISHED->value => 'Published',
+                        \App\Enums\PostStatus::ARCHIVED->value => 'Archived',
                     ])
-                    ->default('pending')
+                    ->default(\App\Enums\PostStatus::PENDING_REVIEW->value)
                     ->required(),
 
                 \Filament\Forms\Components\Toggle::make('is_featured'),

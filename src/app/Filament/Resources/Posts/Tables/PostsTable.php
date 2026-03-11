@@ -22,10 +22,11 @@ class PostsTable
                 \Filament\Tables\Columns\TextColumn::make('user.name')->label('Author')->sortable(),
                 \Filament\Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'published' => 'success',
-                        'pending' => 'warning',
-                        'draft' => 'gray',
+                    ->color(fn(\App\Enums\PostStatus $state): string => match ($state) {
+                        \App\Enums\PostStatus::PUBLISHED => 'success',
+                        \App\Enums\PostStatus::PENDING_REVIEW => 'warning',
+                        \App\Enums\PostStatus::DRAFT => 'gray',
+                        \App\Enums\PostStatus::ARCHIVED => 'danger',
                     }),
                 \Filament\Tables\Columns\IconColumn::make('is_featured')->boolean(),
                 \Filament\Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
@@ -34,9 +35,10 @@ class PostsTable
                 TrashedFilter::make(),
                 \Filament\Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'pending' => 'Pending Review',
-                        'published' => 'Published',
+                        \App\Enums\PostStatus::DRAFT->value => 'Draft',
+                        \App\Enums\PostStatus::PENDING_REVIEW->value => 'Pending Review',
+                        \App\Enums\PostStatus::PUBLISHED->value => 'Published',
+                        \App\Enums\PostStatus::ARCHIVED->value => 'Archived',
                     ]),
             ])
             ->recordActions([

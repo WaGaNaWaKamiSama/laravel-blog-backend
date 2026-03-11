@@ -1,8 +1,9 @@
 <?php
 
-namespace App;
+namespace App\Services;
 
 use App\Models\Post;
+use App\Enums\PostStatus;
 use Illuminate\Support\Str;
 use Exception;
 
@@ -58,7 +59,7 @@ class PostService
             'slug' => Str::slug($data['title']) . '-' . uniqid(),
             'content' => $data['content'],
             'image' => $data['image'] ?? null,
-            'status' => 'draft',
+            'status' => PostStatus::PENDING_REVIEW,
         ]);
 
         return $post->load(['user', 'category']);
@@ -73,7 +74,7 @@ class PostService
             'content' => $data['content'] ?? $post->content,
             'category_id' => $data['category_id'] ?? $post->category_id,
             'image' => $data['image'] ?? $post->image,
-            'status' => $data['status'] ?? 'draft',
+            'status' => $data['status'] ?? \App\Enums\PostStatus::PENDING_REVIEW,
         ]);
 
         return $post->load(['user', 'category']);

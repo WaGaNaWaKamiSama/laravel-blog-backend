@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\ApiResponseTrait;
-use App\Http\LoginRequest;
-use App\Http\RegisterRequest;
+use App\Requests\LoginRequest;
+use App\Requests\RegisterRequest;
+use App\Services\AuthService;
+use App\Traits\ApiResponseTrait;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -16,52 +17,37 @@ class AuthController extends Controller
 {
     use ApiResponseTrait;
 
+    protected $authService;
+
+    public function __construct(AuthService $authService)
+    {
+        $this->authService = $authService;
+    }
+
     public function register(RegisterRequest $request)
     {
-        \Log::info('Register attempt:', $request->all());
-        
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        \Log::info('Register successful for user: ' . $user->email);
-
-        return $this->successResponse([
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'user' => $user
-        ], 'Kayıt başarılı', 201);
+        try {
+            $result = $this->authService->register($request->validated());
+            return $this->successResponse($result, 'Kayıt başarılı', 201);
+        } catch (Exception $e) {
+            return $this->errorResponse($e->getMessage(), 400);
+        }
     }
 
     public function login(LoginRequest $request)
     {
-        \Log::info('Login attempt:', $request->only('email'));
-        
-        if (!Auth::attempt($request->only('email', 'password'))) {
-            \Log::warning('Login failed for email: ' . $request->email);
-            return $this->errorResponse('E-posta veya şifre hatalı', 401);
+        try {
+            $result = $this->authService->login($request->validated());
+            return $this->successResponse($result, 'Giriş başarılı');
+        } catch (Exception $e) {
+            return $this->errorResponse($e->getMessage(), 401);
         }
-
-        $user = Auth::user();
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        \Log::info('Login successful for user: ' . $user->email);
-
-        return $this->successResponse([
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'user' => $user
-        ], 'Giriş başarılı');
     }
 
     public function logout(Request $request)
     {
         try {
-            $request->user()->currentAccessToken()->delete();
+            $this->authService->logout($request->user());
             return $this->successResponse(null, 'Çıkış başarılı');
         } catch (Exception $e) {
             return $this->errorResponse('Çıkış sırasında bir hata oluştu', 500);
@@ -74,6 +60,32 @@ class AuthController extends Controller
             return $this->successResponse($request->user(), 'Kullanıcı bilgileri');
         } catch (Exception $e) {
             return $this->errorResponse('Kullanıcı bilgileri alınamadı', 500);
+        }
+    }
+
+    public function updateProfile(Request $request)
+    {
+        try {
+            $user = $request->user();
+            $data = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
+                'password' => 'nullable|string|min:8',
+            ]);
+
+            $user->name = $data['name'];
+            $user->email = $data['email'];
+            
+            if (!empty($data['password'])) {
+                $user->password = Hash::make($data['password']);
+            }
+            
+            $user->save();
+            return $this->successResponse($user, 'Profil başarıyla güncellendi');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->errorResponse($e->errors(), 422);
+        } catch (Exception $e) {
+            return $this->errorResponse('Profil güncellenirken bir hata oluştu', 500);
         }
     }
 }

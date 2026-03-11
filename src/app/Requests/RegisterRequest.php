@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http;
+namespace App\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -16,7 +16,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => 'required|string|max:255|min:2',
             'email' => 'required|string|email|max:255|unique:users,email',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8|confirmed',
         ];
     }
 
@@ -29,7 +29,8 @@ class RegisterRequest extends FormRequest
             'email.required' => 'E-posta adresi zorunludur.',
             'email.email' => 'Geçerli bir e-posta adresi giriniz.',
             'email.unique' => 'Bu e-posta adresi zaten kullanılmaktadır.',
-            'password.required' => 'Şifre alanı zorunludur.',
+            'password.min' => 'Şifre en az 8 karakter olmalıdır.',
+            'password.confirmed' => 'Şifre tekrarı eşleşmiyor.',
         ];
     }
 }

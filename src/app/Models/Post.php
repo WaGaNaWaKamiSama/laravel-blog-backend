@@ -20,6 +20,10 @@ class Post extends Model
         'is_featured'
     ];
 
+    protected $casts = [
+        'status' => \App\Enums\PostStatus::class,
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\UserRoleController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -26,8 +28,18 @@ Route::get('/posts/{post_id}/comments', [CommentController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
 
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{id}', [PostController::class, 'update']);
     Route::post('/posts/{post_id}/comments', [CommentController::class, 'store']);
+    
+    // Role Management Routes (Admin only)
+    Route::middleware('role:super_admin|admin')->group(function () {
+        Route::apiResource('roles', RoleController::class);
+        Route::get('/permissions', [RoleController::class, 'permissions']);
+        Route::post('/users/{user}/assign-role', [UserRoleController::class, 'assignRole']);
+        Route::delete('/users/{user}/roles/{role}', [UserRoleController::class, 'removeRole']);
+        Route::get('/users/{user}/roles', [UserRoleController::class, 'getUserRoles']);
+    });
 });
