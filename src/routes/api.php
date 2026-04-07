@@ -22,6 +22,7 @@ Route::get('/posts', [PostController::class, 'index']);
 Route::get('/posts/{slug}', [PostController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+Route::get('/contracts', [ContractController::class, 'index']);
 Route::get('/contracts/{slug}', [ContractController::class, 'show']);
 Route::get('/posts/{post_id}/comments', [CommentController::class, 'index']);
 // Protected routes

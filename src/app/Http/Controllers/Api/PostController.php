@@ -25,6 +25,12 @@ class PostController extends Controller
 
     public function index(Request $request)
     {
+        // View permission kontrolü
+        $user = auth('sanctum')->user();
+        if ($user && !$user->can('frontend view posts')) {
+            return $this->errorResponse('Gönderileri görüntüleme yetkiniz kısıtlanmıştır.', 403);
+        }
+
         try {
             $posts = $this->postService->getAllPosts($request->all());
             return $this->successResponse($posts, 'Yazılar listelendi');
@@ -35,6 +41,12 @@ class PostController extends Controller
 
     public function show($slug)
     {
+        // View permission kontrolü
+        $user = auth('sanctum')->user();
+        if ($user && !$user->can('frontend view posts')) {
+            return $this->errorResponse('Gönderi görüntüleme yetkiniz kısıtlanmıştır.', 403);
+        }
+
         try {
             $post = $this->postService->getPostBySlug($slug);
             return $this->successResponse($post, 'Yazı detayı');
@@ -56,7 +68,7 @@ class PostController extends Controller
     public function update(UpdatePostRequest $request, $id)
     {
         // Permission kontrolü
-        if (!$request->user()->can('edit posts')) {
+        if (!$request->user()->can('frontend edit posts')) {
             return $this->errorResponse('Bu işlem için yetkiniz yok', 403);
         }
         

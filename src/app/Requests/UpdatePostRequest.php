@@ -8,7 +8,7 @@ class UpdatePostRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('frontend edit posts');
     }
 
     public function rules(): array

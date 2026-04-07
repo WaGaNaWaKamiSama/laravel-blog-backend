@@ -13,12 +13,14 @@ use Filament\Models\Contracts\FilamentUser;
 
 class User extends Authenticatable implements FilamentUser
 {
+    protected $guard_name = 'web';
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     public function canAccessPanel(\Filament\Panel $panel): bool
     {
-        return $this->roles()->count() > 0;
+        return $this->hasAnyRole(['super_admin', 'admin']);
     }
 
     /**

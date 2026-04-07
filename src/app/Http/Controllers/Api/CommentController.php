@@ -22,6 +22,12 @@ class CommentController extends Controller
 
     public function index($post_id)
     {
+        // View comments permission kontrolü
+        $user = auth('sanctum')->user();
+        if ($user && !$user->can('frontend view comments')) {
+            return $this->errorResponse('Yorumları görüntüleme yetkiniz kısıtlanmıştır.', 403);
+        }
+
         try {
             $comments = $this->commentService->getCommentsByPost($post_id);
             return $this->successResponse($comments, 'Yorumlar listelendi');

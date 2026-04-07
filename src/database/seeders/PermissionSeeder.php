@@ -13,7 +13,9 @@ class PermissionSeeder extends Seeder
             'view categories', 'create categories', 'edit categories', 'delete categories',
             'view comments', 'create comments', 'edit comments', 'delete comments',
             'view users', 'create users', 'edit users', 'delete users',
-            'view posts', 'create posts', 'edit posts', 'delete posts'
+            'view posts', 'create posts', 'edit posts', 'delete posts',
+            'view contracts', 'create contracts', 'edit contracts', 'delete contracts',
+            'manage roles', 'manage users'
         ];
 
         foreach ($permissions as $permission) {

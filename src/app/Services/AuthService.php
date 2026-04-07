@@ -18,6 +18,11 @@ class AuthService
                 'password' => Hash::make($data['password']),
             ]);
 
+            $role = \Spatie\Permission\Models\Role::where('name', 'user')->first();
+            if ($role) {
+                $user->assignRole($role);
+            }
+
             $token = $user->createToken('auth_token')->plainTextToken;
 
             return [
@@ -42,6 +47,15 @@ class AuthService
         }
 
         $user = Auth::user();
+
+        // Eski kullanıcıların yetkisiz kalmaması için rol kontrolü ve ataması
+        if ($user->roles()->count() === 0) {
+            $role = \Spatie\Permission\Models\Role::where('name', 'user')->first();
+            if ($role) {
+                $user->assignRole($role);
+            }
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return [

@@ -12,26 +12,26 @@ class RolePolicy
 
     public function viewAny(User $user)
     {
-        return $user->hasRole('super_admin') || $user->hasRole('admin');
+        return $user->hasRole('super_admin') || $user->can('manage roles');
     }
 
     public function view(User $user, Role $role)
     {
-        return $user->hasRole('super_admin') || $user->hasRole('admin');
+        return $user->hasRole('super_admin') || $user->can('manage roles');
     }
 
     public function create(User $user)
     {
-        return $user->hasRole('super_admin');
+        return $user->hasRole('super_admin') || $user->can('manage roles');
     }
 
     public function update(User $user, Role $role)
     {
-        return $user->hasRole('super_admin');
+        return $user->hasRole('super_admin') || $user->can('manage roles');
     }
 
     public function delete(User $user, Role $role)
     {
-        return $user->hasRole('super_admin');
+        return $user->hasRole('super_admin') || $user->can('manage roles');
     }
 }

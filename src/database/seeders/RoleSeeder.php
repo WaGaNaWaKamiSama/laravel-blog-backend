@@ -13,16 +13,15 @@ class RoleSeeder extends Seeder
     {
         // Permissions oluştur
         $permissions = [
-            'view posts',
-            'create posts', 
-            'edit posts',
-            'delete posts',
-            'view comments',
-            'create comments',
-            'edit comments',
-            'delete comments',
-            'manage users',
-            'manage roles'
+            'view categories', 'create categories', 'edit categories', 'delete categories',
+            'view comments', 'create comments', 'edit comments', 'delete comments',
+            'view users', 'create users', 'edit users', 'delete users',
+            'view posts', 'create posts', 'edit posts', 'delete posts',
+            'view contracts', 'create contracts', 'edit contracts', 'delete contracts',
+            'manage roles', 'manage users',
+            // Yeni Frontend Yetkileri
+            'frontend view posts', 'frontend create posts',
+            'frontend view comments', 'frontend create comments'
         ];
 
         foreach ($permissions as $permission) {
@@ -37,8 +36,25 @@ class RoleSeeder extends Seeder
 
         // Yetkileri rollere ata
         $superAdmin->givePermissionTo(Permission::all());
-        $admin->givePermissionTo(['view posts', 'create posts', 'edit posts', 'delete posts', 'view comments', 'edit comments', 'delete comments']);
-        $editor->givePermissionTo(['view posts', 'create posts']); // Sadece görüntuleme ve ekleme
-        $user->givePermissionTo(['view posts', 'create comments']);
+        
+        $admin->givePermissionTo([
+            'view categories', 'create categories', 'edit categories', 'delete categories',
+            'view comments', 'create comments', 'edit comments', 'delete comments',
+            'view posts', 'create posts', 'edit posts', 'delete posts',
+            'view contracts', 'create contracts', 'edit contracts', 'delete contracts',
+            'view users', 'manage users',
+            // Backend yetkilisi doğal olarak frontendde de bunları yapabilsin
+            'frontend view posts', 'frontend create posts',
+            'frontend view comments', 'frontend create comments'
+        ]);
+
+        $editor->givePermissionTo([
+            'view posts', 'create posts', 'edit posts', 'view comments', 'create comments',
+            'frontend view posts', 'frontend create posts', 'frontend view comments', 'frontend create comments'
+        ]);
+        
+        $user->givePermissionTo([
+            'frontend view posts', 'frontend create posts', 'frontend view comments', 'frontend create comments'
+        ]);
     }
 }

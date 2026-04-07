@@ -8,7 +8,7 @@ class StoreCommentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('frontend create comments');
     }
 
     public function rules(): array

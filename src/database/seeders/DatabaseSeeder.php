@@ -20,23 +20,34 @@ class DatabaseSeeder extends Seeder
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // create roles
-        Role::create(['name' => 'super_admin']);
-        Role::create(['name' => 'admin']);
-        Role::create(['name' => 'user']);
-
-        $admin = User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@admin.com',
-            'password' => bcrypt('password'),
+        // Call Seeders
+        $this->call([
+            PermissionSeeder::class,
+            RoleSeeder::class,
         ]);
+
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Admin User',
+                'password' => bcrypt('password'),
+            ]
+        );
         $admin->assignRole('super_admin');
 
-        $user = User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => bcrypt('password'),
-        ]);
+        $user = User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => bcrypt('password'),
+            ]
+        );
         $user->assignRole('user');
+
+        // Assign 'user' role to all users that do not have any roles
+        $usersWithoutRole = User::doesntHave('roles')->get();
+        foreach ($usersWithoutRole as $u) {
+            $u->assignRole('user');
+        }
     }
 }

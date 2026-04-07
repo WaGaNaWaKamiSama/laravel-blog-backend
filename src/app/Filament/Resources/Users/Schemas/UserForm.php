@@ -40,7 +40,7 @@ class UserForm
         $components[] = $passwordField;
         
         // Rol seçimi
-        $roleOptions = Role::all()->pluck('name', 'name')->toArray();
+        $roleOptions = Role::all()->pluck('name', 'id')->toArray();
         $components[] = CheckboxList::make('roles')
             ->label('Roller')
             ->relationship('roles', 'name')

@@ -21,7 +21,7 @@ class RoleForm
                 CheckboxList::make('permissions')
                     ->label('Yetkiler')
                     ->relationship('permissions', 'name')
-                    ->options(Permission::all()->pluck('name', 'name'))
+                    ->options(Permission::all()->pluck('name', 'id'))
                     ->columns(2),
             ]);
     }
